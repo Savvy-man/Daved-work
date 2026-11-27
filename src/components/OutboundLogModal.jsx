@@ -58,7 +58,7 @@ export default function OutboundLogModal({
 
     try {
             const response = await fetch(
-              `${apiUrl || "https://stockflow-backend-lls9.onrender.com"}/sales`,
+              `${apiUrl || "https://inventory-backend-nvji.onrender.com"}/sales`,
         {
           method: "POST",
           headers: headers || {

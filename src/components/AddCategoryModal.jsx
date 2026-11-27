@@ -9,7 +9,7 @@ export default function AddCategoryModal({ isOpen, onClose, onCategoryAdded }) {
 
   if (!isOpen) return null;
 
-  const API_URL = 'https://stockflow-backend-lls9.onrender.com';
+  const API_URL = 'https://inventory-backend-nvji.onrender.com';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
