@@ -13,7 +13,7 @@ export default function VerifyEmail({ initialEmail = "", onVerified, onBackToLog
   const API_URL =
     window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
       ? "http://localhost:7070"
-      : "https://onrender.com";
+      : "https://inventory-backend-nvji.onrender.com";
 
   const handleVerify = async (e) => {
     e.preventDefault();
