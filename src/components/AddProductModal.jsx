@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, Sparkles } from "lucide-react";
 import SearchableSelect from "./SearchableSelect";
 
 export default function AddProductModal({
@@ -8,32 +8,43 @@ export default function AddProductModal({
   categories,
   onProductAdded,
 }) {
+  const [categoryId, setCategoryId] = useState("");
   const [name, setName] = useState("");
+  const [color, setColor] = useState("");
+  const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [sku, setSku] = useState("");
-  const [categoryId, setCategoryId] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Sync state drop-down mapping automatically when categories array updates or sub-window renders
+  // Automatically select the first category when categories load
   useEffect(() => {
-    if (categories && categories.length > 0) {
+    if (categories && categories.length > 0 && !categoryId) {
       setCategoryId(categories[0].id);
     }
-  }, [categories, isOpen]);
+  }, [categories, isOpen, categoryId]);
 
   if (!isOpen) return null;
 
-  const API_URL = "https://inventory-backend-nvji.onrender.com";
+ const API_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:7070"
+    : "https://inventory-backend-nvji.onrender.com";
+
+
+  // Find selected category to preview its auto-generated ID prefix
+  const selectedCategory = categories?.find((cat) => cat.id === categoryId);
+  const previewCode = selectedCategory?.code
+    ? `${selectedCategory.code}-XXXX (Auto-generated)`
+    : "Select a category first";
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg("");
     setIsSubmitting(true);
 
-    if (!categoryId) {
-      setErrorMsg("Cannot add a product without a valid Category selection.");
+    if (!categories || categories.length === 0 || !categoryId) {
+      setErrorMsg("You must create and select a Category first before adding a product.");
       setIsSubmitting(false);
       return;
     }
@@ -48,11 +59,13 @@ export default function AddProductModal({
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({
-          name: name,
+          categoryId,
+          name,
+          color,
+          description,
           price: parseFloat(price),
-          categoryId: categoryId,
-          quantityInStock: parsedStock || 0,
-          sku: sku,
+          quantityInStock: parsedStock,
+          // SKU is intentionally omitted—backend generates sequential ID from category code
         }),
       });
 
@@ -60,16 +73,17 @@ export default function AddProductModal({
 
       if (!response.ok) {
         throw new Error(
-          data.error || data.message || "Failed to register product asset.",
+          data.error || data.message || "Failed to register product asset."
         );
       }
 
       onProductAdded(data.product || data);
 
       setName("");
+      setColor("");
+      setDescription("");
       setPrice("");
       setStock("");
-      setSku("");
       setErrorMsg("");
       onClose();
     } catch (err) {
@@ -103,38 +117,87 @@ export default function AddProductModal({
             </div>
           )}
 
+          {/* STEP 1: Category First */}
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-              SKU / Barcode
+              1. Category Assignment (Required First)
             </label>
-            <input
-              type="text"
+            {categories && categories.length > 0 ? (
+              <SearchableSelect
+                options={categories}
+                placeholder="Search and select category..."
+                value={categoryId}
+                onChange={(val) => setCategoryId(val)}
+                labelKey="name"
+                valueKey="id"
+              />
+            ) : (
+              <div className="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium rounded-lg">
+                No categories found. Please create a Category first before adding products.
+              </div>
+            )}
+          </div>
+
+          {/* Auto-Generated Product ID Preview (Read-only) */}
+          <div className="bg-indigo-50/70 border border-indigo-100 rounded-lg px-3 py-2 flex items-center justify-between">
+            <span className="text-xs font-semibold text-indigo-900 flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              System Product ID:
+            </span>
+            <span className="text-xs font-mono font-bold text-indigo-700">
+              {previewCode}
+            </span>
+          </div>
+
+          {/* Detailed Product Title & Color */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Product Title
+              </label>
+              <input
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                placeholder="e.g. Logitech MX Master 3S"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+                Color
+              </label>
+              <input
+                type="text"
+                required
+                value={color}
+                onChange={(e) => setColor(e.target.value)}
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                placeholder="e.g. Black"
+              />
+            </div>
+          </div>
+
+          {/* Detailed Product Description */}
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
+              Detailed Product Description
+            </label>
+            <textarea
               required
-              value={sku}
-              onChange={(e) => setSku(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              placeholder="e.g. ELEC-MOUSE-001"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20 h-20 resize-none"
+              placeholder="Include model specs, size, material, or key features..."
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Product Title
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              placeholder="e.g. Wireless Mouse"
-            />
-          </div>
-
+          {/* Price & Initial Stock */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-                Unit Price (\$)
+                Unit Price ($)
               </label>
               <input
                 type="number"
@@ -161,20 +224,6 @@ export default function AddProductModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Category Assignment
-            </label>
-            <SearchableSelect
-              options={categories}
-              placeholder="Search and select category item..."
-              value={categoryId}
-              onChange={(val) => setCategoryId(val)}
-              labelKey="name"
-              valueKey="id" // Handles Mongoose schema fields cleanly. Swap out for "_id" if your collection requires it
-            />
-          </div>
-
           <div className="pt-4 flex items-center justify-end gap-3 border-t border-slate-100 mt-6">
             <button
               type="button"
@@ -185,7 +234,7 @@ export default function AddProductModal({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !categories || categories.length === 0}
               className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm disabled:opacity-50"
             >
               {isSubmitting ? "Registering..." : "Register Asset"}

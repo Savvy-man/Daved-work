@@ -9,7 +9,11 @@ export default function AddCategoryModal({ isOpen, onClose, onCategoryAdded }) {
 
   if (!isOpen) return null;
 
-  const API_URL = 'https://inventory-backend-nvji.onrender.com';
+  const API_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:7070"
+    : "https://inventory-backend-nvji.onrender.com";
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();

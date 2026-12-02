@@ -60,12 +60,13 @@ export default function SalesHistoryList({
                 <th className="px-6 py-3.5">Disbursed Line Items</th>
                 <th className="px-6 py-3.5">Status Flow Control</th>
                 <th className="px-6 py-3.5 text-right">Total Invoice</th>
+              <th className="px-6 py-3.5 text-right">Audit Report</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-sm">
               {salesHistory.map((order) => {
                 const orderDateFormatted = order.orderDate 
-                  ? new Date(order.orderDate).toLocaleDateString(undefined, { dateStyle: 'medium' }) 
+                  ? new Date(order.orderDate).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) 
                   : 'Recent Order';
 
                 return (
@@ -73,7 +74,7 @@ export default function SalesHistoryList({
                     key={order.id}
                     className="hover:bg-slate-50/50 transition-colors align-top"
                   >
-                    {/* Metadata Clickable ID */}
+                    {/* Metadata Clickable ID + Audit Timestamp */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex flex-col gap-1">
                         <button
@@ -91,17 +92,39 @@ export default function SalesHistoryList({
                       </div>
                     </td>
 
-                    {/* Customer Info */}
+                    {/* Labeled Customer Info */}
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-slate-900 font-semibold">
-                        <div className="p-1.5 bg-slate-100 text-slate-500 rounded-full">
+                      <div className="flex items-start gap-2">
+                        <div className="p-1.5 bg-slate-100 text-slate-500 rounded-full mt-0.5">
                           <User className="h-3.5 w-3.5" />
                         </div>
-                        <span>{order.customerName}</span>
+                        <div className="text-xs space-y-0.5">
+                          <div className="text-sm font-semibold text-slate-900">
+                            {order.customerNameLabel || order.customerName}
+                          </div>
+                          {order.customerPhoneLabel && (
+                            <div className="text-slate-500">
+                              <span className="font-semibold">Phone:</span>{" "}
+                              {order.customerPhoneLabel}
+                            </div>
+                          )}
+                          {order.customerEmailLabel && (
+                            <div className="text-slate-500">
+                              <span className="font-semibold">Email:</span>{" "}
+                              {order.customerEmailLabel}
+                            </div>
+                          )}
+                          {order.customerAddressLabel && (
+                            <div className="text-slate-500">
+                              <span className="font-semibold">Address:</span>{" "}
+                              {order.customerAddressLabel}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </td>
 
-                    {/* Items Breakdown Array */}
+                    {/* Items Breakdown Array with Auto-Generated Product ID & Color */}
                     <td className="px-6 py-4">
                       <div className="flex flex-col gap-1.5 max-w-xs">
                         {order.items?.map((item, idx) => (
@@ -111,15 +134,25 @@ export default function SalesHistoryList({
                           >
                             <Package className="h-3 w-3 text-slate-400 mt-0.5 shrink-0" />
                             <div>
-                              <span className="font-medium text-slate-900">
-                                {item.product?.name || "Unknown Asset"}
-                              </span>
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                {item.product?.sku && (
+                                  <span className="font-mono text-[10px] font-bold bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded border border-indigo-100">
+                                    {item.product.sku}
+                                  </span>
+                                )}
+                                <span className="font-medium text-slate-900">
+                                  {item.product?.name || "Unknown Asset"}
+                                  {item.product?.color
+                                    ? ` (${item.product.color})`
+                                    : ""}
+                                </span>
+                              </div>
                               <div className="text-slate-400 mt-0.5">
                                 Qty:{" "}
                                 <span className="font-semibold text-slate-700">
                                   {item.quantitySold}
                                 </span>{" "}
-                                × \ Dish{(item.unitPrice || 0).toFixed(2)}
+                                × ₦{(item.unitPrice || 0).toFixed(2)}
                               </div>
                             </div>
                           </div>
@@ -127,7 +160,7 @@ export default function SalesHistoryList({
                       </div>
                     </td>
 
-                    {/* Status Select Switcher */}
+                                       {/* Status Select Switcher */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="relative inline-block w-36">
                         <select
@@ -152,7 +185,7 @@ export default function SalesHistoryList({
                       </div>
                     </td>
 
-                    {/* Total Invoice */}
+                                        {/* Total Invoice */}
                     <td className="px-6 py-4 text-right font-mono font-bold text-slate-900 whitespace-nowrap">
                       <div className="inline-flex items-center justify-end text-sm">
                         <span className="text-slate-500 mr-0.5 font-sans font-medium">
@@ -161,7 +194,31 @@ export default function SalesHistoryList({
                         {(order.totalAmount || 0).toFixed(2)}
                       </div>
                     </td>
+
+                    {/* Visible View Report Button */}
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onViewInvoice && onViewInvoice(order.id)}
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3 py-1.5 rounded-md shadow-xs transition-colors cursor-pointer"
+                      >
+                        View Report
+                      </button>
+                    </td>
+
+
+                    {/* View Generated Report / Invoice Button */}
+                    <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <button
+                        type="button"
+                        onClick={() => onViewInvoice && onViewInvoice(order.id)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer"
+                      >
+                        View Report
+                      </button>
+                    </td>
                   </tr>
+
                 );
               })}
             </tbody>

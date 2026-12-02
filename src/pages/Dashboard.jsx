@@ -27,6 +27,10 @@ import OutboundLogModal from "../components/OutboundLogModal";
 import SalesManager from "./SalesManager";
 import EditProductModal from "../components/EditProductModal";
 import SalesEvaluation from "./SalesEvaluation";
+import AuditReportModal from "../components/AuditReportModal";
+import AuditReportView from "../components/AuditReportView";
+
+
 
 export default function Dashboard({ user, onLogout }) {
   const [currentPage, setCurrentPage] = useState("dashboard");
@@ -49,8 +53,13 @@ export default function Dashboard({ user, onLogout }) {
   const [isLoading, setIsLoading] = useState(true);
   const [salesLoading, setSalesLoading] = useState(false);
   const [salesError, setSalesError] = useState("");
+  const [selectedOrderId, setSelectedOrderId] = useState(null);
 
-  const API_URL = "https://inventory-backend-nvji.onrender.com";
+ const API_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:7070"
+    : "https://inventory-backend-nvji.onrender.com";
+
   const getHeaders = () => ({
     "Content-Type": "application/json",
     Authorization: `Bearer ${localStorage.getItem("token")}`,
@@ -302,12 +311,19 @@ export default function Dashboard({ user, onLogout }) {
 
       {/* DYNAMIC VIEW ROUTER PANEL LAYOUT */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {currentPage === "sales" ? (
+               {currentPage === "sales" ? (
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 Sales & Order History
               </h1>
+              <button
+                type="button"
+                onClick={() => setCurrentPage("audit-report")}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 px-3.5 py-2 rounded-lg shadow-xs transition-colors cursor-pointer"
+              >
+                View Generated Audit Report
+              </button>
             </div>
             <SalesManager
               salesHistory={salesHistory}
@@ -316,6 +332,20 @@ export default function Dashboard({ user, onLogout }) {
               onRefresh={fetchSalesData}
               onStatusChange={handleStatusChange}
             />
+          </div>
+        ) : currentPage === "audit-report" ? (
+          <div>
+            <div className="mb-3">
+              <button
+                onClick={() => setCurrentPage("sales")}
+                type="button"
+                className="text-xs font-bold text-indigo-600 hover:underline flex items-center gap-1 cursor-pointer"
+              >
+                ← Back to Sales & Order History
+              </button>
+            </div>
+           <AuditReportView />
+
           </div>
         ) : currentPage === "evaluation" ? (
           <div>

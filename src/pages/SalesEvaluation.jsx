@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Calendar, TrendingUp, ArrowDownLeft, ArrowUpRight, BarChart3, Clock } from 'lucide-react';
 
+
 export default function SalesEvaluation({ products = [], salesHistory = [] }) {
   // Evaluation toggle control layout: 'daily' vs 'monthly'
   const [timeframe, setTimeframe] = useState('daily');

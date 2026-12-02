@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Lock, Mail, Package, User } from 'lucide-react';
 
-export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
+export default function Register({ onRegisterSuccess, onSwitchToLogin, onNeedsVerification }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -12,7 +12,7 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
     setError('');
     
     try {
-      const response = await fetch('https://inventory-backend-nvji.onrender.com/auth/register', {
+      const response = await fetch('http://localhost:7070/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
@@ -21,8 +21,16 @@ export default function Register({ onRegisterSuccess, onSwitchToLogin }) {
       
       if (!response.ok) throw new Error(data.message || 'Registration failed');
       
-      localStorage.setItem('token', data.token);
-      onRegisterSuccess(data.user);
+        if (data.requiresVerification) {
+        localStorage.setItem('pendingVerificationEmail', email);
+        if (onNeedsVerification) {
+          onNeedsVerification(email);
+        }
+      } else if (data.token) {
+        localStorage.setItem('token', data.token);
+        onRegisterSuccess(data.user || data.data);
+      }
+
     } catch (err) {
       setError(err.message);
     }

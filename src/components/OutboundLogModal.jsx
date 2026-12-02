@@ -12,7 +12,11 @@ export default function OutboundLogModal({
 }) {
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [recipient, setRecipient] = useState(""); 
+   const [customerNameLabel, setCustomerNameLabel] = useState("");
+  const [customerPhoneLabel, setCustomerPhoneLabel] = useState("");
+  const [customerEmailLabel, setCustomerEmailLabel] = useState("");
+  const [customerAddressLabel, setCustomerAddressLabel] = useState("");
+
   const [errorMsg, setErrorMsg] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -58,17 +62,23 @@ export default function OutboundLogModal({
 
     try {
             const response = await fetch(
-              `${apiUrl || "https://inventory-backend-nvji.onrender.com"}/sales`,
+              `${apiUrl ||
+  (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:7070"
+    : "https://inventory-backend-nvji.onrender.com")}/sales`,
         {
           method: "POST",
           headers: headers || {
             "Content-Type": "application/json",
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
-          body: JSON.stringify({
-            customerName: recipient || "Walk-in Customer",
-            totalAmount: calculatedTotalInvoice, // Added total accounting line parameter
-            
+                   body: JSON.stringify({
+            customerNameLabel: customerNameLabel || "Walk-in Customer",
+            customerPhoneLabel,
+            customerEmailLabel,
+            customerAddressLabel,
+            totalAmount: calculatedTotalInvoice,
+
             // 🎯 THE FIX: Force the backend controller to process this transaction as a finished event
             status: "Completed", 
             
@@ -104,7 +114,11 @@ export default function OutboundLogModal({
 
       setProductId("");
       setQuantity("");
-      setRecipient("");
+           setCustomerNameLabel("");
+      setCustomerPhoneLabel("");
+      setCustomerEmailLabel("");
+      setCustomerAddressLabel("");
+
       onClose();
     } catch (err) {
       setErrorMsg(err.message);
@@ -142,19 +156,25 @@ export default function OutboundLogModal({
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
-              Customer Name
-            </label>
-            <input
-              type="text"
-              required
-              value={recipient}
-              onChange={(e) => setRecipient(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              placeholder="e.g. Acme Logistics or John Doe"
-            />
+                   <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Customer Name</label>
+              <input type="text" required value={customerNameLabel} onChange={(e) => setCustomerNameLabel(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Full Name" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Phone Number</label>
+              <input type="tel" required value={customerPhoneLabel} onChange={(e) => setCustomerPhoneLabel(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Phone" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Email Address</label>
+              <input type="email" value={customerEmailLabel} onChange={(e) => setCustomerEmailLabel(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Email" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Address</label>
+              <input type="text" value={customerAddressLabel} onChange={(e) => setCustomerAddressLabel(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm" placeholder="Address" />
+            </div>
           </div>
+
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">
@@ -163,7 +183,8 @@ export default function OutboundLogModal({
             <SearchableSelect
               options={products.map((prod) => ({
                 ...prod,
-                displayName: `${prod.name} (${prod.quantityInStock || prod.stock || 0} available — \$${(prod.price || 0).toFixed(2)})`,
+                                displayName: `[${prod.sku}] ${prod.name}${prod.color ? ` - ${prod.color}` : ""} (${prod.quantityInStock || prod.stock || 0} available — $${(prod.price || 0).toFixed(2)})`,
+
                 isDisabled: (prod.quantityInStock || prod.stock || 0) === 0,
               }))}
               placeholder="Search and choose item from inventory..."
