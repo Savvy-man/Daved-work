@@ -11,7 +11,7 @@ export default function Login({ onLoginSuccess, onSwitchToRegister, onNeedsVerif
     setError('');
     
     try {
-      const response = await fetch('http://localhost:7070/auth/login', {
+      const response = await fetch('https://inventory-backend-nvji.onrender.com/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password }),

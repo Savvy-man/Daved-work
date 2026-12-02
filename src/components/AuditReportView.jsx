@@ -9,7 +9,7 @@ export default function AuditReportView({ apiUrl }) {
   const BASE_URL =
     apiUrl ||
     (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-      ? "http://localhost:7070"
+      ? "https://inventory-backend-nvji.onrender.com"
       : "https://inventory-backend-nvji.onrender.com");
 
   const fetchAuditReport = async () => {

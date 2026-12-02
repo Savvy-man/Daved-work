@@ -51,7 +51,7 @@ export default function EditProductModal({
       const response = await fetch(
         `${apiUrl ||
   (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-    ? "http://localhost:7070"
+    ? "https://inventory-backend-nvji.onrender.com"
     : "https://inventory-backend-nvji.onrender.com")}/products/${product.id || product._id}`,
         {
           method: "PUT", // Switch to 'PATCH' if your backend routing demands it

@@ -14,7 +14,7 @@ export default function SalesInvoiceDetail({ orderId, onBack, apiUrl, headers })
         `${
           apiUrl ||
           (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
-            ? "http://localhost:7070"
+            ? "https://inventory-backend-nvji.onrender.com"
             : "https://inventory-backend-nvji.onrender.com")
         }/sales/${orderId}`,
         {
